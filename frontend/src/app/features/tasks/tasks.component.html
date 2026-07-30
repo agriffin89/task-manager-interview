@@ -1,0 +1,58 @@
+<header>
+    <div>
+        <h1>My Tasks</h1>
+        <p>Simple task management demo</p>
+    </div>
+    <button class="secondary" (click)="logout()">Logout</button>
+</header>
+<main class="layout">
+    <section class="panel form-panel">
+        <h2>{{ editingId ? "Edit task" : "New task" }}</h2>
+        <form (ngSubmit)="save()">
+            <label>Title<input name="title" [(ngModel)]="form.title" maxlength="100" required /></label>
+            <label>Description<textarea name="description" [(ngModel)]="form.description" rows="3"></textarea></label>
+            <div class="row">
+                <label>Status<select name="status" [(ngModel)]="form.status">
+                        <option [ngValue]="0">Pending</option>
+                        <option [ngValue]="1">In progress</option>
+                        <option [ngValue]="2">Completed</option>
+                    </select></label>
+                <label>Due date<input name="dueDate" type="date" [(ngModel)]="form.dueDate" required /></label>
+            </div>
+            @if (error) {
+            <p class="error">{{ error }}</p>
+            }
+            <div class="actions">
+                <button type="submit">{{ editingId ? "Update" : "Add task" }}</button>
+                @if (editingId) {
+                <button type="button" class="secondary" (click)="reset()">Cancel</button>
+                }
+            </div>
+        </form>
+    </section>
+    <section class="panel list-panel">
+        <h2>Tasks</h2>
+        @if (loading) {
+        <p>Loading...</p>
+        } @else if (!tasks.length) {
+        <p class="empty">No tasks yet.</p>
+        } @else {
+        <div class="task-list">
+            @for (task of tasks; track task.id) {
+            <article class="task">
+                <div>
+                    <span class="badge">{{ statusLabel(task.status) }}</span>
+                    <h3>{{ task.title }}</h3>
+                    <p>{{ task.description || "No description" }}</p>
+                    <small>Due {{ task.dueDate }}</small>
+                </div>
+                <div class="task-actions">
+                    <button class="secondary" (click)="edit(task)">Edit</button>
+                    <button class="danger" (click)="remove(task.id)">Delete</button>
+                </div>
+            </article>
+            }
+        </div>
+        }
+    </section>
+</main>
